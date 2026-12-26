@@ -21,6 +21,6 @@ func (e HttpError) Error() string {
 	return e.String()
 }
 
-func NewHttpError(statusCode int, message string) *HttpError {
-	return &HttpError{statusCode, message}
+func NewHttpError(statusCode int, message []byte) *HttpError {
+	return &HttpError{statusCode, string(message)}
 }
