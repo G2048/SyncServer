@@ -8,9 +8,9 @@ import (
 )
 
 type Server struct {
-	mux        *http.ServeMux
-	log        *slog.Logger
-	middleware Middleware
+	mux         *http.ServeMux
+	log         *slog.Logger
+	middlewares []Middleware
 }
 
 func NewServer() *Server {
@@ -26,13 +26,14 @@ func (s *Server) Run(config *ServerConfig) {
 	slog.Info(fmt.Sprintf("Server starting in %s ....", config.GetUrl()))
 	log.Fatal(http.ListenAndServe(config.GetUrl(), s.mux))
 }
+
 // After SetMiddleware
 func (s *Server) AddEndpoint(e Endpoint) *Server {
 	if e.Path == "" {
 		panic(fmt.Errorf("Endpoint path must not be empty!"))
 	}
-	if s.middleware != nil {
-		e.Handler = s.middleware(e.Handler)
+	for _, m := range s.middlewares {
+		e.Handler = m(e.Handler)
 	}
 	s.mux.HandleFunc(e.Path+"/", e.Handler)
 	s.mux.HandleFunc(e.Path, e.Handler)
@@ -41,7 +42,7 @@ func (s *Server) AddEndpoint(e Endpoint) *Server {
 
 // Must be first!
 func (s *Server) SetMiddleware(m Middleware) *Server {
-	s.middleware = m
+	s.middlewares = append(s.middlewares, m)
 	return s
 }
 
