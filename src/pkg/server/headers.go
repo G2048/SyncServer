@@ -36,7 +36,7 @@ func (rw *ResponseReaderWriter) WriteHeader(statusCode int) {
 }
 func (rw *ResponseReaderWriter) Write(body []byte) (int, error) {
 	rw.body = append(rw.body, body...)
-	return 0, nil
+	return len(rw.body), nil
 }
 func (rw *ResponseReaderWriter) marshalError() []byte {
 	var err error
