@@ -24,7 +24,21 @@ func (s *Server) Run(config *ServerConfig) {
 	//  ServeHTTP(ResponseWriter, *Request)
 
 	slog.Info(fmt.Sprintf("Server starting in %s ....", config.GetUrl()))
-	log.Fatal(http.ListenAndServe(config.GetUrl(), s.mux))
+
+	// For interception all default middlwares
+	// intercept 405 Http Response - native http middleware
+	var handler http.HandlerFunc = s.mux.ServeHTTP
+	for _, m := range s.middlewares {
+		handler = m(handler)
+	}
+	// High-level Entry point
+	finalHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		rw := NewResponseReaderWriter(w)
+		handler(rw, r)
+		// HINT: Only after all middlewares write response Http Header!
+		rw.Send()
+	})
+	log.Fatal(http.ListenAndServe(config.GetUrl(), finalHandler))
 }
 
 // After SetMiddleware
