@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/json"
 	"log/slog"
 	"net/http"
 
@@ -8,7 +9,15 @@ import (
 )
 
 type HttpHandler = func(http.ResponseWriter, *http.Request)
-type Response = []byte
+type Response []byte
+
+func (r Response) Marshall() []byte {
+	b, err := json.Marshal(r)
+	if err != nil {
+		slog.Error(err.Error())
+	}
+	return b
+}
 
 type Endpoint struct {
 	Path    string
