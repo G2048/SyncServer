@@ -2,7 +2,7 @@ package server
 
 import "net/http"
 
-// For intercepted headers within middleware
+// For interception headers within middleware
 // Read StatusCode from http handler
 // Custom Headers for http middleware
 type ResponseReaderWriter struct {
@@ -13,7 +13,7 @@ type ResponseReaderWriter struct {
 }
 
 // Singletone structure ResponseReaderWriter
-// 
+//
 // For once creating structure and intersepcion struction from another middleware
 func WrapperResponseWriter(w http.ResponseWriter) *ResponseReaderWriter {
 	if rw, ok := w.(*ResponseReaderWriter); ok {

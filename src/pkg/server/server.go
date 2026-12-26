@@ -35,8 +35,8 @@ func (s *Server) AddEndpoint(e Endpoint) *Server {
 	for _, m := range s.middlewares {
 		e.Handler = m(e.Handler)
 	}
-	s.mux.HandleFunc(e.Path+"/", e.Handler)
-	s.mux.HandleFunc(e.Path, e.Handler)
+	s.mux.HandleFunc(fmt.Sprintf("%s %s/", e.Method, e.Path), e.Handler)
+	s.mux.HandleFunc(fmt.Sprintf("%s %s", e.Method, e.Path), e.Handler)
 	return s
 }
 

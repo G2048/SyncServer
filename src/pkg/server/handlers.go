@@ -10,6 +10,7 @@ type Response = []byte
 
 type Endpoint struct {
 	Path    string
+	Method  string
 	Handler HttpHandler
 }
 
@@ -17,6 +18,7 @@ func Health() Endpoint {
 	return Endpoint{
 		Path:    "/health",
 		Handler: health,
+		Method:  http.MethodGet,
 	}
 }
 func health(w http.ResponseWriter, r *http.Request) {
