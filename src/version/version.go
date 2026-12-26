@@ -2,14 +2,6 @@ package version
 
 import (
 	"cmp"
-	"fmt"
-	"log/slog"
-	"runtime/debug"
-)
-package version
-
-import (
-	"cmp"
 	"encoding/json"
 	"fmt"
 	"runtime/debug"
