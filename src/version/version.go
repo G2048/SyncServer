@@ -20,7 +20,7 @@ type VersionInfo struct {
 	Compiler    string `json:"compiler"`
 }
 
-func (v VersionInfo) ToJson() ([]byte, error) {
+func (v VersionInfo) Marshal() ([]byte, error) {
 	return json.Marshal(v)
 }
 

@@ -40,7 +40,7 @@ func VersionInfo() Endpoint {
 }
 func versionInfo(w http.ResponseWriter, r *http.Request) {
 	info := version.NewVersionInfo()
-	infoResp, err := info.ToJson()
+	infoResp, err := info.Marshal()
 	if err != nil {
 		slog.Error(err.Error())
 		w.WriteHeader(500)
