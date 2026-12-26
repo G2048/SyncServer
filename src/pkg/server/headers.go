@@ -1,6 +1,9 @@
 package server
 
-import "net/http"
+import (
+	"log/slog"
+	"net/http"
+)
 
 // For interception headers within middleware
 // Read StatusCode from http handler
@@ -32,7 +35,7 @@ func (rw *ResponseReaderWriter) WriteHeader(statusCode int) {
 	rw.StatusCode = statusCode
 }
 func (rw *ResponseReaderWriter) Write(body []byte) (int, error) {
-	rw.body = body
+	rw.body = append(rw.body, body...)
 	return 0, nil
 }
 func (rw *ResponseReaderWriter) Send() {
@@ -40,5 +43,10 @@ func (rw *ResponseReaderWriter) Send() {
 		rw.Header().Set(k, v)
 	}
 	rw.ResponseWriter.WriteHeader(rw.StatusCode)
-	rw.ResponseWriter.Write(rw.body)
+	if len(rw.body) > 0 {
+		_, err := rw.ResponseWriter.Write(rw.body)
+		if err != nil {
+			slog.Error(err.Error())
+		}
+	}
 }
