@@ -20,7 +20,7 @@ func Health() Endpoint {
 	}
 }
 func health(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(200)
+	w.WriteHeader(211)
 	_, err := w.Write(Response(`{"status": "ok"}`))
 	if err != nil {
 		slog.Error(err.Error())
