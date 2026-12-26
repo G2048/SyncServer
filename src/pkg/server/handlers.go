@@ -3,6 +3,8 @@ package server
 import (
 	"log/slog"
 	"net/http"
+
+	"github.com/G2048/SyncServer/src/version"
 )
 
 type HttpHandler = func(http.ResponseWriter, *http.Request)
@@ -27,4 +29,28 @@ func health(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		slog.Error(err.Error())
 	}
+}
+
+func VersionInfo() Endpoint {
+	return Endpoint{
+		Path:    "/version",
+		Handler: versionInfo,
+		Method:  http.MethodGet,
+	}
+}
+func versionInfo(w http.ResponseWriter, r *http.Request) {
+	info := version.NewVersionInfo()
+	infoResp, err := info.ToJson()
+	if err != nil {
+		slog.Error(err.Error())
+		w.WriteHeader(500)
+		w.Write([]byte(err.Error()))
+		return
+	}
+
+	_, err = w.Write(infoResp)
+	if err != nil {
+		slog.Error(err.Error())
+	}
+	w.WriteHeader(200)
 }

@@ -12,6 +12,7 @@ func main() {
 	server := server.NewServer().
 		SetMiddleware(server.LoggerMiddleware).
 		SetMiddleware(server.HeaderMiddleware).
+		AddEndpoint(server.VersionInfo()).
 		AddEndpoint(server.Health())
 	server.Run(nil)
 }
