@@ -38,13 +38,25 @@ func (rw *ResponseReaderWriter) Write(body []byte) (int, error) {
 	rw.body = append(rw.body, body...)
 	return 0, nil
 }
+func (rw *ResponseReaderWriter) marshalError() []byte {
+	var err error
+	var body []byte = rw.body
+	if rw.StatusCode >= http.StatusInternalServerError {
+		httpErr := NewHttpError(rw.StatusCode, rw.body)
+		body, err = httpErr.Marshal()
+		if err != nil {
+			slog.Warn(err.Error())
+		}
+	}
+	return body
+}
 func (rw *ResponseReaderWriter) Send() {
 	for k, v := range rw.Headers {
 		rw.Header().Set(k, v)
 	}
 	rw.ResponseWriter.WriteHeader(rw.StatusCode)
 	if len(rw.body) > 0 {
-		_, err := rw.ResponseWriter.Write(rw.body)
+		_, err := rw.ResponseWriter.Write(rw.marshalError())
 		if err != nil {
 			slog.Error(err.Error())
 		}
