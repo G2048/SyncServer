@@ -12,8 +12,7 @@ type Middleware = func(HttpHandler) HttpHandler
 func LoggerMiddleware(next HttpHandler) HttpHandler {
 	return func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-
-		rw := NewResponseReaderWriter(w)
+		rw := WrapperResponseWriter(w)
 		next(rw, r)
 
 		trsp := time.Since(start).String()
@@ -26,7 +25,13 @@ func LoggerMiddleware(next HttpHandler) HttpHandler {
 
 func HeaderMiddleware(next HttpHandler) HttpHandler {
 	return func(w http.ResponseWriter, r *http.Request) {
-		rw := NewResponseReaderWriter(w)
+		start := time.Now()
+		rw := WrapperResponseWriter(w)
 		next(rw, r)
+
+		rw.Headers["X-Response-Time"] = time.Since(start).String()
+		// rw.StatusCode = 212
+		slog.Info(fmt.Sprintf("StatusCode from Middleware: %d", rw.StatusCode))
+		rw.Send()
 	}
 }

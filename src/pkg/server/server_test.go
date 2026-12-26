@@ -6,8 +6,8 @@ import (
 
 func TestServer(t *testing.T) {
 	server := NewServer().
+		SetMiddleware(LoggerMiddleware).
 		SetMiddleware(HeaderMiddleware).
-		// SetMiddleware(LoggerMiddleware).
 		AddEndpoint(Health())
 	server.Run(nil)
 }
