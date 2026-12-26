@@ -7,7 +7,7 @@ import (
 
 func Logger(level slog.Level) *slog.Logger {
 	var handler slog.Handler
-	var opts *slog.HandlerOptions
+	var opts = &slog.HandlerOptions{}
 
 	opts.Level = level
 	if level == slog.LevelDebug {
