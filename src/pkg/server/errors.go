@@ -5,7 +5,6 @@ import (
 	"fmt"
 )
 
-// TODO: добавить HttpError -> Error() -> json
 type HttpError struct {
 	StatusCode int    `json:"status_code"`
 	Message    string `json:"error"`
