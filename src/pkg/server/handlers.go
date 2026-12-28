@@ -11,8 +11,8 @@ import (
 type HttpHandler = func(http.ResponseWriter, *http.Request)
 type Response []byte
 
-func (r Response) Marshall() []byte {
-	b, err := json.Marshal(r)
+func Marshall[T any](v T) []byte {
+	b, err := json.Marshal(v)
 	if err != nil {
 		slog.Error(err.Error())
 	}
