@@ -20,10 +20,10 @@ func (r SaveFileRequest) String() json.RawMessage {
 	return json.RawMessage(`{"name": "string", "payload": "[]byte"}`)
 }
 
-type HttpUnpocessableEntity struct {
-	Error     string          `json:"error"`
-	Reciving  string          `json:"reciving"`
-	Expecting json.RawMessage `json:"expecting"`
+type HttpUnprocessableEntity struct {
+	Error    string          `json:"error"`
+	Received string          `json:"received"`
+	Expected json.RawMessage `json:"expected"`
 }
 
 // func HttpError(reciving []byte, expecting fmt.Stringer) string {
@@ -58,7 +58,7 @@ func saveFile(w http.ResponseWriter, r *http.Request) {
 		slog.Error(err.Error())
 		statusCode = 422
 		// resp.Detail = HttpError(payload, req)
-		http422 := HttpUnpocessableEntity{"Cannot Unmarhsal payload", string(payload), req.String()}
+		http422 := HttpUnprocessableEntity{"Cannot Unmarhsal payload", string(payload), req.String()}
 		resp.Detail = server.Marshall(http422)
 	} else {
 		resp.Detail = json.RawMessage(payload)
