@@ -21,7 +21,7 @@ func (e StatusHttpError) String() string {
 func (e StatusHttpError) Error() string {
 	return e.String()
 }
-func (e StatusHttpError) Marshall() ([]byte, error) {
+func (e StatusHttpError) Marshal() ([]byte, error) {
 	return json.Marshal(e)
 }
 func NewStatusUnprocessableEntity(msg, recived, expected string) *StatusHttpError {
