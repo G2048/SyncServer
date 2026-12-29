@@ -38,18 +38,6 @@ func (rw *ResponseReaderWriter) Write(body []byte) (int, error) {
 	rw.body = append(rw.body, body...)
 	return len(rw.body), nil
 }
-func (rw *ResponseReaderWriter) marshalError() []byte {
-	var err error
-	var body []byte = rw.body
-	if rw.StatusCode >= http.StatusBadRequest {
-		httpErr := NewStatusError(rw.StatusCode, rw.body)
-		body, err = httpErr.Marshal()
-		if err != nil {
-			slog.Warn(err.Error())
-		}
-	}
-	return body
-}
 
 // Deferred call of a http.ResponseWriter.WriteHeader()
 // with custom headers
@@ -59,7 +47,7 @@ func (rw *ResponseReaderWriter) Send() {
 	}
 	rw.ResponseWriter.WriteHeader(rw.StatusCode)
 	if len(rw.body) > 0 {
-		_, err := rw.ResponseWriter.Write(rw.marshalError())
+		_, err := rw.ResponseWriter.Write(rw.body)
 		if err != nil {
 			slog.Error(err.Error())
 		}
