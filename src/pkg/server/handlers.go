@@ -49,6 +49,5 @@ func VersionInfo() Endpoint {
 }
 func versionInfo(w http.ResponseWriter, r *http.Request) {
 	info := version.NewVersionInfo()
-	infoResp, _ := info.Marshal()
-	WriteResponse(w, NewResponse(200, json.RawMessage(infoResp)))
+	WriteResponse(w, NewResponse(200, info))
 }
