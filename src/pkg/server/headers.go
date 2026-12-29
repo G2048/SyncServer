@@ -41,8 +41,8 @@ func (rw *ResponseReaderWriter) Write(body []byte) (int, error) {
 func (rw *ResponseReaderWriter) marshalError() []byte {
 	var err error
 	var body []byte = rw.body
-	if rw.StatusCode >= http.StatusInternalServerError {
-		httpErr := NewHttpError(rw.StatusCode, rw.body)
+	if rw.StatusCode >= http.StatusBadRequest {
+		httpErr := NewStatusError(rw.StatusCode, rw.body)
 		body, err = httpErr.Marshal()
 		if err != nil {
 			slog.Warn(err.Error())
