@@ -16,6 +16,8 @@ type Server struct {
 func NewServer() *Server {
 	return &Server{mux: http.NewServeMux()}
 }
+
+// Build and Run Http server
 func (s *Server) Run(config *ServerConfig) {
 	if config == nil {
 		config = NewServerConfig("localhost", "9876")
@@ -41,20 +43,15 @@ func (s *Server) Run(config *ServerConfig) {
 	log.Fatal(http.ListenAndServe(config.GetUrl(), finalHandler))
 }
 
-// After SetMiddleware
 func (s *Server) AddEndpoint(e Endpoint) *Server {
 	if e.Path == "" {
 		panic(fmt.Errorf("Endpoint path must not be empty!"))
-	}
-	for _, m := range s.middlewares {
-		e.Handler = m(e.Handler)
 	}
 	s.mux.HandleFunc(fmt.Sprintf("%s %s/", e.Method, e.Path), e.Handler)
 	s.mux.HandleFunc(fmt.Sprintf("%s %s", e.Method, e.Path), e.Handler)
 	return s
 }
 
-// Must be first!
 func (s *Server) SetMiddleware(m Middleware) *Server {
 	s.middlewares = append(s.middlewares, m)
 	return s
