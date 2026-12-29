@@ -18,7 +18,7 @@ type ResponseReaderWriter struct {
 // Singletone structure ResponseReaderWriter
 //
 // For once creating structure and intersepcion struction from another middleware
-func WrapperResponseWriter(w http.ResponseWriter) *ResponseReaderWriter {
+func OnceWrapperNewResponseWriter(w http.ResponseWriter) *ResponseReaderWriter {
 	if rw, ok := w.(*ResponseReaderWriter); ok {
 		return rw
 	}

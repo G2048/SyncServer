@@ -12,7 +12,7 @@ type Middleware = func(HttpHandler) HttpHandler
 func LoggerMiddleware(next HttpHandler) HttpHandler {
 	return func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		rw := WrapperResponseWriter(w)
+		rw := OnceWrapperNewResponseWriter(w)
 		next(rw, r)
 
 		trsp := time.Since(start).String()
@@ -26,7 +26,7 @@ func LoggerMiddleware(next HttpHandler) HttpHandler {
 func HeaderMiddleware(next HttpHandler) HttpHandler {
 	return func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		rw := WrapperResponseWriter(w)
+		rw := OnceWrapperNewResponseWriter(w)
 		next(rw, r)
 
 		rw.Headers["X-Response-Time"] = time.Since(start).String()
