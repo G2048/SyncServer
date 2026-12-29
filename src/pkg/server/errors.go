@@ -6,28 +6,29 @@ import (
 	"net/http"
 )
 
-type StatusHttpError struct {
+type Response[T any] struct {
+	Details    T      `json:",embed"`
 	StatusCode int    `json:"-"`
-	Message    string `json:"error"`
-	Details    any    `json:"details,omitempty"`
+	ErrorMsg   string `json:"error,omitempty"`
 }
 
-func NewStatusError(statusCode int, error []byte) *StatusHttpError {
-	return &StatusHttpError{statusCode, string(error), nil}
+func NewResponse[T any](statusCode int, detail T) *Response[T] {
+	return &Response[T]{detail, statusCode, ""}
 }
-func (e StatusHttpError) String() string {
-	return fmt.Sprintf(`{"status_code": "%d","error": "%s"}`, e.StatusCode, e.Message)
+func (e Response[T]) String() string {
+	return fmt.Sprintf(`{"status_code": "%d","error": "%s"}`, e.StatusCode, e.ErrorMsg)
 }
-func (e StatusHttpError) Error() string {
+func (e Response[T]) Error() string {
 	return e.String()
 }
-func (e StatusHttpError) Marshal() ([]byte, error) {
-	return json.Marshal(e)
+func (e Response[T]) Marshal() ([]byte, error) {
+	// body, err := json.Marshal(e.Details)
+	return json.Marshal(e.Details)
 }
-func NewStatusUnprocessableEntity(msg, recived, expected string) *StatusHttpError {
-	return &StatusHttpError{
+func NewStatusUnprocessableEntity(err, recived, expected string) *Response[any] {
+	return &Response[any]{
 		StatusCode: http.StatusUnprocessableEntity,
-		Message:    msg,
+		ErrorMsg:   err,
 		Details: struct {
 			Received string          `json:"received"`
 			Expected json.RawMessage `json:"expected"`
@@ -35,16 +36,16 @@ func NewStatusUnprocessableEntity(msg, recived, expected string) *StatusHttpErro
 	}
 }
 
-func NewStatusInternalServerError(msg string) *StatusHttpError {
-	return &StatusHttpError{
+func NewStatusInternalServerError[T any](err string) *Response[T] {
+	return &Response[T]{
 		StatusCode: http.StatusInternalServerError,
-		Message:    msg,
+		ErrorMsg:   err,
 	}
 }
 
-func NewStatusBadRequest(msg string) *StatusHttpError {
-	return &StatusHttpError{
+func NewStatusBadRequest(err string) *Response[any] {
+	return &Response[any]{
 		StatusCode: http.StatusBadRequest,
-		Message:    msg,
+		ErrorMsg:   err,
 	}
 }
