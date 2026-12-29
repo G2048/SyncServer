@@ -37,7 +37,7 @@ type HealthResponse struct {
 }
 
 func health(w http.ResponseWriter, r *http.Request) {
-	WriteResponse(w, 211, HealthResponse{"ok"})
+	WriteResponse(w, NewResponse(211, HealthResponse{"ok"}))
 }
 
 func VersionInfo() Endpoint {
@@ -50,5 +50,5 @@ func VersionInfo() Endpoint {
 func versionInfo(w http.ResponseWriter, r *http.Request) {
 	info := version.NewVersionInfo()
 	infoResp, _ := info.Marshal()
-	WriteResponse(w, 200, json.RawMessage(infoResp))
+	WriteResponse(w, NewResponse(200, json.RawMessage(infoResp)))
 }

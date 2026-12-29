@@ -40,8 +40,7 @@ func NewStatusUnprocessableEntity(err, recived, expected string) *Response[any] 
 // Expecting statusCode
 //
 // Serializing a expeting struct{} Response
-func WriteResponse[Resp any](w http.ResponseWriter, statusCode int, resp Resp) {
-	var httpErr *Response[Resp]
+func WriteResponse[T any](w http.ResponseWriter, resp *Response[T]) {
 	var err error
 
 	// Serialize Response
@@ -50,15 +49,14 @@ func WriteResponse[Resp any](w http.ResponseWriter, statusCode int, resp Resp) {
 	body, err := json.Marshal(resp)
 	if err != nil {
 		slog.Error(err.Error())
-		httpErr = NewStatusInternalServerError[Resp](err.Error())
+		resp = NewStatusInternalServerError[T](err.Error())
 	}
 
 	_, err = w.Write(body)
 	if err != nil {
 		slog.Error(err.Error())
-		httpErr = NewStatusInternalServerError[Resp](err.Error())
-		statusCode = httpErr.StatusCode
+		resp = NewStatusInternalServerError[T](err.Error())
 	}
 	// Last block
-	w.WriteHeader(statusCode)
+	w.WriteHeader(resp.StatusCode)
 }
