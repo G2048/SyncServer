@@ -50,6 +50,9 @@ func (rw *ResponseReaderWriter) marshalError() []byte {
 	}
 	return body
 }
+
+// Deferred call of a http.ResponseWriter.WriteHeader()
+// with custom headers
 func (rw *ResponseReaderWriter) Send() {
 	for k, v := range rw.Headers {
 		rw.Header().Set(k, v)
