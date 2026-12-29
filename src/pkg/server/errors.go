@@ -7,7 +7,7 @@ import (
 )
 
 type StatusHttpError struct {
-	StatusCode int    `json:"status_code"`
+	StatusCode int    `json:"-"`
 	Message    string `json:"error"`
 	Details    any    `json:"details,omitempty"`
 }
