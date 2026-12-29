@@ -41,3 +41,10 @@ func NewStatusInternalServerError(msg string) *StatusHttpError {
 		Message:    msg,
 	}
 }
+
+func NewStatusBadRequest(msg string) *StatusHttpError {
+	return &StatusHttpError{
+		StatusCode: http.StatusBadRequest,
+		Message:    msg,
+	}
+}
