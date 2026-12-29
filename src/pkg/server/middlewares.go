@@ -31,6 +31,6 @@ func HeaderMiddleware(next HttpHandler) HttpHandler {
 
 		rw.Headers["X-Response-Time"] = time.Since(start).String()
 		// rw.StatusCode = 212
-		slog.Info(fmt.Sprintf("StatusCode from Middleware: %d", rw.StatusCode))
+		slog.Debug(fmt.Sprintf("StatusCode from Middleware: %d", rw.StatusCode))
 	}
 }
