@@ -9,7 +9,6 @@ import (
 )
 
 type HttpHandler = func(http.ResponseWriter, *http.Request)
-type Response []byte
 
 func Marshall[T any](v T) []byte {
 	b, err := json.Marshal(v)
@@ -32,12 +31,13 @@ func Health() Endpoint {
 		Method:  http.MethodGet,
 	}
 }
+
+type HealthResponse struct {
+	Status string `json:"status"`
+}
+
 func health(w http.ResponseWriter, r *http.Request) {
-	w.WriteHeader(211)
-	_, err := w.Write(Response(`{"status": "ok"}`))
-	if err != nil {
-		slog.Error(err.Error())
-	}
+	WriteResponse(w, 211, HealthResponse{"ok"})
 }
 
 func VersionInfo() Endpoint {
@@ -49,17 +49,6 @@ func VersionInfo() Endpoint {
 }
 func versionInfo(w http.ResponseWriter, r *http.Request) {
 	info := version.NewVersionInfo()
-	infoResp, err := info.Marshal()
-	if err != nil {
-		slog.Error(err.Error())
-		w.WriteHeader(500)
-		w.Write([]byte(err.Error()))
-		return
-	}
-
-	_, err = w.Write(infoResp)
-	if err != nil {
-		slog.Error(err.Error())
-	}
-	w.WriteHeader(200)
+	infoResp, _ := info.Marshal()
+	WriteResponse(w, 200, json.RawMessage(infoResp))
 }
