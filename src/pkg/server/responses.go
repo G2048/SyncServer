@@ -7,6 +7,10 @@ import (
 	"net/http"
 )
 
+type Responser interface {
+	WriteResponse(http.ResponseWriter)
+}
+
 type Response[T any] struct {
 	Details    T      `json:",embed"`
 	StatusCode int    `json:"-"`
@@ -27,10 +31,8 @@ func (e Response[T]) Marshal() ([]byte, error) {
 	return json.Marshal(e.Details)
 }
 
-// Expecting statusCode
-//
-// Serializing a expeting struct{} Response
-func WriteResponse[T any](w http.ResponseWriter, resp *Response[T]) {
+// Serializing a expeting Response for any T struct{}
+func (resp *Response[T]) WriteResponse(w http.ResponseWriter) {
 	var err error
 
 	// Serialize Response
