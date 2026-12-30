@@ -26,14 +26,17 @@ func (e Response[T]) Marshal() ([]byte, error) {
 	// body, err := json.Marshal(e.Details)
 	return json.Marshal(e.Details)
 }
-func NewStatusUnprocessableEntity(err, recived, expected string) *Response[any] {
-	return &Response[any]{
+
+type UnprocessableEntityDetails struct {
+	Received string          `json:"received"`
+	Expected json.RawMessage `json:"expected"`
+}
+
+func NewStatusUnprocessableEntity(err, recived, expected string) *Response[UnprocessableEntityDetails] {
+	return &Response[UnprocessableEntityDetails]{
 		StatusCode: http.StatusUnprocessableEntity,
 		ErrorMsg:   err,
-		Details: struct {
-			Received string          `json:"received"`
-			Expected json.RawMessage `json:"expected"`
-		}{recived, json.RawMessage(expected)},
+		Details:    UnprocessableEntityDetails{recived, json.RawMessage(expected)},
 	}
 }
 
