@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 
@@ -50,4 +51,28 @@ func VersionInfo() Endpoint {
 func versionInfo(w http.ResponseWriter, r *http.Request) {
 	info := version.NewVersionInfo()
 	NewResponse(200, info).WriteResponse(w)
+}
+
+type Test500Response struct {
+	Status string `json:"status"`
+}
+
+func Test500() Endpoint {
+	return Endpoint{
+		Path:   "/500",
+		Method: http.MethodGet,
+		Handler: func(w http.ResponseWriter, r *http.Request) {
+			var err error
+			var resp *Response[Test500Response]
+			resp = NewResponse[Test500Response](212, Test500Response{"success"})
+			//...
+			err = errors.New("Something wrong...")
+			if err != nil {
+				slog.Error(err.Error())
+				resp = NewStatusInternalServerError[Test500Response](err.Error())
+				resp.Details = Test500Response{"fail"}
+			}
+			resp.WriteResponse(w)
+		},
+	}
 }
