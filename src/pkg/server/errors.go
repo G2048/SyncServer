@@ -12,8 +12,8 @@ func NewStatusInternalServerError[T any](err string) *Response[T] {
 	}
 }
 
-func NewStatusBadRequest(err string) *Response[any] {
-	return &Response[any]{
+func NewStatusBadRequest[T any](err string) *Response[T] {
+	return &Response[T]{
 		StatusCode: http.StatusBadRequest,
 		ErrorMsg:   err,
 	}
