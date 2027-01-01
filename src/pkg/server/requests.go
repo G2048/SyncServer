@@ -2,10 +2,12 @@ package server
 
 import (
 	"encoding/json"
-	jsonV2 "encoding/json/v2"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
+	"reflect"
+	"strings"
 )
 
 type Request[T any] struct {
@@ -20,29 +22,6 @@ func (r Request[T]) String() string {
 	}
 	return string(s)
 }
-func ValidationJson(rc io.ReadCloser, expReq any) (error, int) {
-	dec := json.NewDecoder(rc)
-	// dec.DisallowUnknownFields()
-	err := dec.Decode(expReq)
-	if err != nil {
-		// 400
-		if errors.Is(err, io.EOF) {
-			return errors.New("Body Must not be empty"), 400
-		}
-		if errors.Is(err, io.ErrUnexpectedEOF) {
-			return errors.New("Not a valid json"), 400
-		}
-		//422 unknow field
-		if _, ok := errors.AsType[*jsonV2.SemanticError](err); ok {
-			rec, _ := io.ReadAll(rc)
-			return NewStatusUnprocessableEntity(err.Error(), rec, expReq), 422
-		}
-	}
-	if dec.More() {
-		return errors.New("Must be only one json"), 400
-	}
-	return nil, 200
-}
 
 // Validation 4xx
 // Главным обрзом, изменения, для создания интерфейса Responser interface
@@ -53,38 +32,40 @@ func ValidationJson(rc io.ReadCloser, expReq any) (error, int) {
 // и строго определенного *Response[UnprocessableEntityDetails].
 // В go нельзя указать что-то вроде: func() (T|struct{}) - вернуть или тип T или struct{}
 // Но, возможно указать интерфейс, общий для всех типов T...
-func ValidationRequest(rc io.ReadCloser, statusCode int, expReq any) Responser { // TODO: заменить на Request
-	// var resp Responser = nil
-	// expReq := recReq.Details
-
-	// 400
-	// reader := strings.NewReader(fix.values)
-	// dec := jsontext.NewDecoder(r.Body, json.RejectUnknownMembers(true))
-	// err := json.UnmarshalDecode(dec, &resp)
-
+func ValidationJson(rc io.Reader, expReq any) (int, error) {
 	dec := json.NewDecoder(rc)
 	dec.DisallowUnknownFields()
 	err := dec.Decode(expReq)
 	if err != nil {
+		slog.Debug(fmt.Sprintf("%#v", err))
 		// 400
 		if errors.Is(err, io.EOF) {
-			return NewStatusBadRequest[any]("Body Must not be empty")
+			return 400, errors.New("Body Must not be empty")
 		}
 		if errors.Is(err, io.ErrUnexpectedEOF) {
-			return NewStatusBadRequest[any]("Not valid json")
+			return 400, errors.New("Not a valid json")
 		}
-		// return NewStatusUnprocessableEntity(err.Error(), rc, expReq)
 
 		//422
 		//unknow field
-		if _, ok := errors.AsType[*jsonV2.SemanticError](err); ok {
-			rec, _ := io.ReadAll(rc)
-			return NewStatusUnprocessableEntity(err.Error(), rec, expReq)
+		if strings.HasPrefix(err.Error(), "json: unknown field ") {
+			slog.Warn("UNKNOWN FIELD!")
+			return 422, err
 		}
+		// if _, ok := errors.AsType[*jsonV2.SemanticError](err); ok {
+		// 	slog.Warn("UNKNOW FIELD!")
+		// 	return 422, err
+		// }
 	}
 	// 400
 	if dec.More() {
-		return NewStatusBadRequest[any]("Must be only one json")
+		return 400, errors.New("Must be only one json")
 	}
-	return NewResponse(statusCode, expReq)
+
+	// 400 "{}" - empty json
+	v := reflect.ValueOf(expReq)
+	if v.Kind() == reflect.Pointer && v.Elem().IsZero() {
+		return 400, errors.New("json object must not be empty")
+	}
+	return 0, nil
 }
