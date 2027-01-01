@@ -1,11 +1,13 @@
 package server
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
 	"log/slog"
+	"net/http"
 	"reflect"
 	"strings"
 )
@@ -68,4 +70,22 @@ func validationJson(rc io.Reader, expReq any) (int, error) {
 		return 400, errors.New("json object must not be empty")
 	}
 	return 0, nil
+}
+
+func ValidationRequest(r *http.Request, req any) ErrorResponser {
+	var err error
+	var buf bytes.Buffer
+	var resp ErrorResponser
+
+	bodyTee := io.TeeReader(r.Body, &buf)
+
+	statusCode, err := validationJson(bodyTee, req)
+	if err != nil {
+		resp = NewStatusBadRequest[struct{}](err.Error())
+		if statusCode == 422 {
+			body, _ := io.ReadAll(bodyTee)
+			resp = NewStatusUnprocessableEntity(err.Error(), string(body), req)
+		}
+	}
+	return resp
 }

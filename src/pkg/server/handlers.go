@@ -95,23 +95,16 @@ func TestPut() Endpoint {
 			var req = &TestPutRequest{}
 			var resp Responser = NewResponse(201, TestPutResponse{"success"})
 
-			var buf bytes.Buffer
-			bodyTee := io.TeeReader(http.MaxBytesReader(w, r.Body, 1<<20), &buf)
-
-			statusCode, err := validationJson(bodyTee, req)
-			if err != nil {
-				resp = NewStatusBadRequest[struct{}](err.Error())
-				if statusCode == 422 {
-					body, _ := io.ReadAll(bodyTee)
-					resp = NewStatusUnprocessableEntity(err.Error(), string(body), req)
-				}
-				resp.WriteResponse(w)
+			httpErr := ValidationRequest(r, req)
+			if httpErr != nil {
+				httpErr.WriteResponse(w)
 				return
 			}
 
 			// call a buisness func...
 			//...
 
+			// To middleware
 			if err != nil {
 				slog.Error(err.Error())
 				resp = NewStatusInternalServerError[TestPutResponse](err.Error(), TestPutResponse{"fail"})
