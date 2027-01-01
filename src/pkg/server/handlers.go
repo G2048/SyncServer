@@ -1,6 +1,7 @@
 package server
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"io"
@@ -64,40 +65,22 @@ func Test500() Endpoint {
 		Method: http.MethodGet,
 		Handler: func(w http.ResponseWriter, r *http.Request) {
 			var err error
-			var resp *Response[Test500Response]
+			var resp Responser
 			resp = NewResponse[Test500Response](212, Test500Response{"success"})
 			//...
 			err = errors.New("Something wrong...")
 			if err != nil {
 				slog.Error(err.Error())
-				resp = NewStatusInternalServerError[Test500Response](err.Error())
-				resp.Details = Test500Response{"fail"}
+				resp = NewStatusInternalServerError[Test500Response](err.Error(), Test500Response{"fail"})
 			}
 			resp.WriteResponse(w)
 		},
 	}
 }
 
-type RequestValidator interface {
-	Change(value bool)
-	Changed() bool
-}
-type RequestValidate struct {
-	changed bool `json:"-"`
-}
-
-func (r *RequestValidate) Change(value bool) {
-	r.changed = value
-}
-
-func (r RequestValidate) Changed() bool {
-	return r.changed
-}
-
 type TestPutRequest struct {
-	RequestValidate
-	Name string
-	Id   int
+	Id   int    `json:"id"`
+	Name string `json:"name"`
 }
 type TestPutResponse struct {
 	Status string `json:"status"`
@@ -109,46 +92,29 @@ func TestPut() Endpoint {
 		Method: http.MethodPut,
 		Handler: func(w http.ResponseWriter, r *http.Request) {
 			var err error
+			var req = &TestPutRequest{}
+			var resp Responser = NewResponse(201, TestPutResponse{"success"})
 
-			resp := NewResponse(201, TestPutResponse{})
-			err = resp.ValidationRequest(r.Body, &TestPutRequest{})
+			var buf bytes.Buffer
+			bodyTee := io.TeeReader(http.MaxBytesReader(w, r.Body, 1<<20), &buf)
+
+			statusCode, err := ValidationJson(bodyTee, req)
 			if err != nil {
-				if resp.StatusCode == 422 {
-					rec, err := io.ReadAll(r.Body)
-					if err != nil {
-						slog.Error(err.Error())
-					} else {
-						NewStatusUnprocessableEntity(err.Error(), rec, &TestPutRequest{}).WriteResponse(w)
-					}
-				} else {
-					slog.Warn("WROTE NON VALID JSON!")
-					resp.WriteResponse(w)
+				resp = NewStatusBadRequest[struct{}](err.Error())
+				if statusCode == 422 {
+					body, _ := io.ReadAll(bodyTee)
+					resp = NewStatusUnprocessableEntity(err.Error(), string(body), req)
 				}
+				resp.WriteResponse(w)
 				return
 			}
 
-			// resp := ValidationRequest(r.Body, 201, &TestPutRequest{})
-			// resp.WriteResponse(w)
-			// err, statusCode := ValidationJson(r.Body, &TestPutRequest{})
-			// 			if err != nil {
-			// 				NewResponse(statusCode)
-			//
-			// 				resp.WriteResponse(w)
-			// 				return
-			// 			}
-
-			// if err != nil {
-			// 	slog.Error(err.Error())
-			// 	resp.WriteResponse(w)
-			// 	return
-			// }
-
+			// call a buisness func...
 			//...
 
 			if err != nil {
 				slog.Error(err.Error())
-				resp = NewStatusInternalServerError[TestPutResponse](err.Error())
-				resp.Details = TestPutResponse{"fail"}
+				resp = NewStatusInternalServerError[TestPutResponse](err.Error(), TestPutResponse{"fail"})
 			}
 			resp.WriteResponse(w)
 		},
