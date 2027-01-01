@@ -83,8 +83,7 @@ func ValidationRequest(r *http.Request, req any) ErrorResponser {
 	if err != nil {
 		resp = NewStatusBadRequest[struct{}](err.Error())
 		if statusCode == 422 {
-			body, _ := io.ReadAll(bodyTee)
-			resp = NewStatusUnprocessableEntity(err.Error(), string(body), req)
+			resp = NewStatusUnprocessableEntity(err.Error(), buf.Bytes(), req)
 		}
 	}
 	return resp
