@@ -1,6 +1,7 @@
 package server
 
 import (
+	"encoding/json"
 	"net/http"
 )
 
@@ -34,11 +35,11 @@ func NewStatusBadRequest[T any](err string) *HttpError[T] {
 }
 
 type UnprocessableEntityDetails struct {
-	Received any `json:"received"`
-	Expected any `json:"expected"`
+	Received json.RawMessage `json:"received"`
+	Expected any             `json:"expected"`
 }
 
-func NewStatusUnprocessableEntity(err string, recived, expected any) *HttpError[UnprocessableEntityDetails] {
+func NewStatusUnprocessableEntity(err string, recived json.RawMessage, expected any) *HttpError[UnprocessableEntityDetails] {
 	return &HttpError[UnprocessableEntityDetails]{
 		StatusCode: http.StatusUnprocessableEntity,
 		ErrorMsg:   err,
