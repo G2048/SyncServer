@@ -44,13 +44,15 @@ func (resp *Response[T]) WriteResponse(w http.ResponseWriter) {
 	body, err := json.Marshal(resp)
 	if err != nil {
 		slog.Error(err.Error())
-		resp = NewStatusInternalServerError[T](err.Error())
+		resp.StatusCode = 500
+		resp.ErrorMsg = err.Error()
 	}
 
 	_, err = w.Write(body)
 	if err != nil {
 		slog.Error(err.Error())
-		resp = NewStatusInternalServerError[T](err.Error())
+		resp.StatusCode = 500
+		resp.ErrorMsg = err.Error()
 	}
 	// Last block
 	w.WriteHeader(resp.StatusCode)
