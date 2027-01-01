@@ -4,15 +4,26 @@ import (
 	"net/http"
 )
 
-func NewStatusInternalServerError[T any](err string) *Response[T] {
-	return &Response[T]{
+type HttpError[T any] struct {
+	Response[T]
+}
+
+func NewHttpError[T any](error) *HttpError[T] {
+	return &HttpError[T]{}
+}
+func (e *HttpError[T]) Error() string {
+	return e.String()
+}
+
+func NewStatusInternalServerError[T any](err string, expReq T) *HttpError[T] {
+	return &HttpError[T]{
 		StatusCode: http.StatusInternalServerError,
 		ErrorMsg:   err,
 	}
 }
 
-func NewStatusBadRequest[T any](err string) *Response[T] {
-	return &Response[T]{
+func NewStatusBadRequest[T any](err string) *HttpError[T] {
+	return &HttpError[T]{
 		StatusCode: http.StatusBadRequest,
 		ErrorMsg:   err,
 	}
@@ -23,8 +34,8 @@ type UnprocessableEntityDetails struct {
 	Expected any `json:"expected"`
 }
 
-func NewStatusUnprocessableEntity(err string, recived, expected any) *Response[UnprocessableEntityDetails] {
-	return &Response[UnprocessableEntityDetails]{
+func NewStatusUnprocessableEntity(err string, recived, expected any) *HttpError[UnprocessableEntityDetails] {
+	return &HttpError[UnprocessableEntityDetails]{
 		StatusCode: http.StatusUnprocessableEntity,
 		ErrorMsg:   err,
 		Details:    UnprocessableEntityDetails{recived, expected},

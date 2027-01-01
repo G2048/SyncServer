@@ -23,9 +23,6 @@ func NewResponse[T any](statusCode int, detail T) *Response[T] {
 func (e Response[T]) String() string {
 	return fmt.Sprintf(`{"status_code": "%d","error": "%s"}`, e.StatusCode, e.ErrorMsg)
 }
-func (e Response[T]) Error() string {
-	return e.String()
-}
 func (e Response[T]) Marshal() ([]byte, error) {
 	// body, err := json.Marshal(e.Details)
 	return json.Marshal(e.Details)
