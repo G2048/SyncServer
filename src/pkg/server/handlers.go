@@ -98,7 +98,7 @@ func TestPut() Endpoint {
 			var buf bytes.Buffer
 			bodyTee := io.TeeReader(http.MaxBytesReader(w, r.Body, 1<<20), &buf)
 
-			statusCode, err := ValidationJson(bodyTee, req)
+			statusCode, err := validationJson(bodyTee, req)
 			if err != nil {
 				resp = NewStatusBadRequest[struct{}](err.Error())
 				if statusCode == 422 {

@@ -32,7 +32,7 @@ func (r Request[T]) String() string {
 // и строго определенного *Response[UnprocessableEntityDetails].
 // В go нельзя указать что-то вроде: func() (T|struct{}) - вернуть или тип T или struct{}
 // Но, возможно указать интерфейс, общий для всех типов T...
-func ValidationJson(rc io.Reader, expReq any) (int, error) {
+func validationJson(rc io.Reader, expReq any) (int, error) {
 	dec := json.NewDecoder(rc)
 	dec.DisallowUnknownFields()
 	err := dec.Decode(expReq)
