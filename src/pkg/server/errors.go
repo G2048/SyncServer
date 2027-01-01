@@ -4,6 +4,10 @@ import (
 	"net/http"
 )
 
+type ErrorResponser interface {
+	Responser
+	error
+}
 type HttpError[T any] struct {
 	Response[T]
 }
