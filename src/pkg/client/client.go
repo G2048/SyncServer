@@ -42,7 +42,7 @@ func (api ApiClient) readBody(r *http.Response) ([]byte, error) {
 	return io.ReadAll(r.Body)
 }
 
-func (api ApiClient) buildUri(endpoint string) (*url.URL, error) {
+func (api ApiClient) buildUrl(endpoint string) (*url.URL, error) {
 	u, err := url.Parse(api.Url)
 	if err != nil {
 		return nil, err
@@ -58,7 +58,7 @@ func (api *ApiClient) Request(method HttpMethod, endpoint string, headers Header
 	var resp = &ApiResponse{}
 	var req = &http.Request{Method: method, Header: headers}
 
-	req.URL, err = api.buildUri(endpoint)
+	req.URL, err = api.buildUrl(endpoint)
 	if err != nil {
 		return nil, NewHttpError(420, []byte(err.Error()))
 	}
