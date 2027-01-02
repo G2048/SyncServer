@@ -89,26 +89,18 @@ func TestPut() Endpoint {
 	return Endpoint{
 		Path:   "/put",
 		Method: http.MethodPut,
-		Handler: func(w http.ResponseWriter, r *http.Request) {
-			var err error
-			var req = &TestPutRequest{}
-			var resp Responser = NewResponse(201, TestPutResponse{"success"})
+		// HINT: Сделать метод, который конструирует NewResponse
+		Handler: ValidateRequestEndpoint[TestPutRequest](
+			func(w http.ResponseWriter, r *http.Request) error {
+				var resp Responser = NewResponse(201, TestPutResponse{"success"})
 
-			httpErr := ValidationRequest(r, req)
-			if httpErr != nil {
-				httpErr.WriteResponse(w)
-				return
-			}
+				// call a buisness func...
+				//...
+				// return errors.New("failed")
 
-			// call a buisness func...
-			//...
-
-			// To middleware
-			if err != nil {
-				slog.Error(err.Error())
-				resp = NewStatusInternalServerError[TestPutResponse](err.Error(), TestPutResponse{"fail"})
-			}
-			resp.WriteResponse(w)
-		},
+				resp.WriteResponse(w)
+				return nil
+			},
+		),
 	}
 }
