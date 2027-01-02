@@ -10,6 +10,7 @@ import (
 )
 
 type HttpHandler = func(http.ResponseWriter, *http.Request)
+type EndpointHandler = func(http.ResponseWriter, *http.Request) error
 
 func Marshall[T any](v T) []byte {
 	b, err := json.Marshal(v)
