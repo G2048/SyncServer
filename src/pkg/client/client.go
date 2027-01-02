@@ -9,9 +9,6 @@ import (
 )
 
 type HttpMethod = string
-type Header = http.Header
-
-// type Header = map[string]string
 
 type ApiResponse struct {
 	StatusCode int    `json:"status_code"`
