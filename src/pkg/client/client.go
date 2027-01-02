@@ -19,9 +19,10 @@ type ApiResponse struct {
 }
 
 type ApiClient struct {
-	Url    string
-	Port   string
-	client http.Client
+	Url     string
+	Port    string
+	client  http.Client
+	headers http.Header
 }
 
 func (api *ApiClient) SetPort(port string) *ApiClient {
@@ -31,12 +32,21 @@ func (api *ApiClient) SetPort(port string) *ApiClient {
 
 func NewApiClient(url string) *ApiClient {
 	return &ApiClient{
-		Url:    url,
-		Port:   "",
-		client: http.Client{},
+		Url:     url,
+		Port:    "",
+		client:  http.Client{},
+		headers: make(http.Header),
 	}
 }
 
+func (api *ApiClient) AddHeader(key, value string) {
+	api.headers.Add(key, value)
+}
+func (h ApiClient) addBaseHeaders(header http.Header) http.Header {
+	header.Add("Content-Type", "application/json")
+	header.Add("accept", "application/json")
+	return header
+}
 func (api ApiClient) readBody(r *http.Response) ([]byte, error) {
 	defer r.Body.Close()
 	return io.ReadAll(r.Body)
@@ -53,16 +63,17 @@ func (api ApiClient) buildUrl(endpoint string) (*url.URL, error) {
 	return u, nil
 }
 
-func (api *ApiClient) Request(method HttpMethod, endpoint string, headers Header, payload []byte) (*ApiResponse, *HttpError) {
+func (api *ApiClient) Request(method HttpMethod, endpoint string, payload []byte) (*ApiResponse, *HttpError) {
 	var err error
 	var resp = &ApiResponse{}
-	var req = &http.Request{Method: method, Header: headers}
+	var req = &http.Request{Method: method}
 
 	req.URL, err = api.buildUrl(endpoint)
 	if err != nil {
 		return nil, NewHttpError(420, []byte(err.Error()))
 	}
 
+	req.Header = api.addBaseHeaders(api.headers.Clone())
 	r, err := api.client.Do(req)
 	if err != nil {
 		panic(err)
@@ -84,15 +95,15 @@ func (api *ApiClient) Request(method HttpMethod, endpoint string, headers Header
 	return resp, nil
 }
 
-func (api *ApiClient) Get(endpoint string, headers Header) (*ApiResponse, *HttpError) {
-	return api.Request(http.MethodGet, endpoint, headers, nil)
+func (api *ApiClient) Get(endpoint string) (*ApiResponse, *HttpError) {
+	return api.Request(http.MethodGet, endpoint, nil)
 }
-func (api *ApiClient) Put(endpoint string, headers Header, payload []byte) (*ApiResponse, *HttpError) {
-	return api.Request(http.MethodPut, endpoint, headers, payload)
+func (api *ApiClient) Put(endpoint string, payload []byte) (*ApiResponse, *HttpError) {
+	return api.Request(http.MethodPut, endpoint, payload)
 }
-func (api *ApiClient) Post(endpoint string, headers Header, payload []byte) (*ApiResponse, *HttpError) {
-	return api.Request(http.MethodPost, endpoint, headers, payload)
+func (api *ApiClient) Post(endpoint string, payload []byte) (*ApiResponse, *HttpError) {
+	return api.Request(http.MethodPost, endpoint, payload)
 }
-func (api *ApiClient) Patch(endpoint string, headers Header, payload []byte) (*ApiResponse, *HttpError) {
-	return api.Request(http.MethodPatch, endpoint, headers, payload)
+func (api *ApiClient) Patch(endpoint string, payload []byte) (*ApiResponse, *HttpError) {
+	return api.Request(http.MethodPatch, endpoint, payload)
 }

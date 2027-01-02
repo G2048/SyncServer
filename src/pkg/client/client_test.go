@@ -41,7 +41,7 @@ func TestErrors(t *testing.T) {
 func TestApiClient(t *testing.T) {
 	var client *ApiClient
 	client = NewApiClient(URL)
-	resp, err := client.Get("/get", nil)
+	resp, err := client.Get("/get")
 	if err != nil {
 		t.Error(err)
 	}
@@ -52,7 +52,7 @@ func TestApiClient(t *testing.T) {
 		t.Fail()
 	}
 
-	resp, err = client.Get("/status/500", nil)
+	resp, err = client.Get("/status/500")
 	if err == nil {
 		t.Error("Must be error with 500 status code!")
 	}
