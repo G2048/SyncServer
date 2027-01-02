@@ -24,6 +24,7 @@ func NewStatusInternalServerError[T any](err string, expReq T) *HttpError[T] {
 	return &HttpError[T]{
 		StatusCode: http.StatusInternalServerError,
 		ErrorMsg:   err,
+		Details:    expReq,
 	}
 }
 
